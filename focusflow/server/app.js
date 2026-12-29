@@ -1,6 +1,9 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
+import mongoose from "mongoose";
+import { errorHandler } from "./middleware/errorHandler.js";
+import { notFoundHandler } from "./middleware/notFoundHandler.js";
 
 const app = express();
 
@@ -18,9 +21,13 @@ app.get("/api/health", (_request, response) => {
     data: {
       status: "ok",
       uptime: process.uptime(),
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      database: mongoose.connection.readyState === 1 ? "connected" : "disconnected"
     }
   });
 });
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
